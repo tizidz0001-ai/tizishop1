@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Trang quản trị - Quản lý nhiệm vụ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-soft:#f4fbfe;
+    --card-border:#dcf1fa;
+    --accent1:#19c2e0;
+    --accent2:#1f7fd1;
+    --text-main:#162635;
+    --text-dim:#7f93a3;
+    --danger:#e25555;
+    --gold:#f5a623;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Inter',sans-serif;
+    background:var(--bg); color:var(--text-main);
+    min-height:100vh;
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 40px; border-bottom:1px solid var(--card-border);
+    flex-wrap:wrap; gap:12px;
+  }
+  .logo{
+    font-weight:800; font-size:19px;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .back-link{
+    font-size:13px; color:var(--accent2); text-decoration:none;
+    border:1px solid var(--card-border); padding:7px 14px; border-radius:999px;
+  }
+  .back-link:hover{ background:var(--bg-soft); }
+
+  main{ max-width:1180px; margin:0 auto; padding:32px 40px 80px; }
+  h1{ font-size:22px; margin:0 0 6px; }
+  h4{ font-size:14px; margin:0 0 8px; }
+  .sub{ color:var(--text-dim); font-size:13px; margin-bottom:26px; }
+
+  .section{
+    border-top:1px solid var(--card-border);
+    margin-top:46px; padding-top:36px;
+  }
+  .section:first-of-type{ border-top:none; margin-top:0; padding-top:0; }
+
+  /* ----- tabs nav for admin sections ----- */
+  .admin-tabs{
+    display:flex; gap:8px; flex-wrap:wrap; margin-bottom:30px;
+    background:var(--bg-soft); border:1px solid var(--card-border);
+    border-radius:14px; padding:6px; width:fit-content;
+  }
+  .admin-tab-btn{
+    border:none; background:transparent; padding:9px 18px; border-radius:10px;
+    font-size:13px; font-weight:700; color:var(--text-dim); cursor:pointer; transition:.2s;
+  }
+  .admin-tab-btn.active{
+    background:linear-gradient(120deg,var(--accent1),var(--accent2)); color:#fff;
+  }
+  .admin-panel{ display:none; }
+  .admin-panel.active{ display:block; }
+
+  /* ----- task table ----- */
+  .task-row{
+    display:grid;
+    grid-template-columns:80px 1.1fr 1fr 1fr 60px 60px 90px 90px 80px 56px;
+    align-items:center;
+    gap:12px;
+    background:#fff;
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:12px;
+    box-shadow:0 8px 20px -14px rgba(31,127,209,0.25);
+  }
+  .task-row.header-row{
+    background:var(--bg-soft);
+    font-size:11px; color:var(--text-dim); font-weight:700;
+    text-transform:uppercase; letter-spacing:.03em;
+    box-shadow:none;
+  }
+  .thumb-prev{
+    width:64px; height:46px; border-radius:8px;
+    object-fit:cover; background:#f0f7fa;
+    border:1px solid var(--card-border);
+  }
+  .row-title{ font-weight:700; font-size:14px; }
+  .row-code{
+    font-family:monospace; font-size:12px; color:var(--accent2);
+    background:#e8f7fc; padding:2px 8px; border-radius:6px; display:inline-block;
+  }
+  .img-input{
+    width:100%; padding:8px 10px; font-size:12px;
+    border:1px solid var(--card-border); border-radius:8px; outline:none;
+  }
+  .img-input:focus{ border-color:var(--accent1); }
+  .reward-input{
+    width:100%; padding:8px 6px; font-size:13px;
+    border:1px solid var(--card-border); border-radius:8px; outline:none;
+    text-align:center;
+  }
+  .pin-btn{
+    border:none; border-radius:8px; padding:8px 0; width:100%;
+    font-size:12px; font-weight:700; cursor:pointer; transition:.2s;
+  }
+  .pin-btn.pinned{ background:linear-gradient(135deg,#1bd1c8,#0f9bbd); color:#fff; }
+  .pin-btn.unpinned{ background:var(--bg-soft); color:var(--text-dim); border:1px solid var(--card-border); }
+  .pin-btn:hover{ transform:translateY(-1px); }
+
+  .save-btn{
+    border:none; border-radius:8px; padding:8px 0; width:100%;
+    background:linear-gradient(120deg,var(--accent1),var(--accent2));
+    color:#fff; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .save-btn:hover{ opacity:.9; }
+  .del-btn{
+    border:none; border-radius:8px; padding:8px 0; width:100%;
+    background:rgba(226,85,85,0.12); color:var(--danger);
+    font-size:14px; font-weight:700; cursor:pointer;
+  }
+  .del-btn:hover{ background:rgba(226,85,85,0.22); }
+
+  .stats-mini{ font-size:11px; color:var(--text-dim); text-align:center; }
+
+  /* ----- add task form ----- */
+  .add-task-box{
+    background:var(--bg-soft); border:1px solid var(--card-border); border-radius:14px;
+    padding:18px 20px; margin-bottom:24px;
+  }
+  .add-task-grid{
+    display:grid; grid-template-columns:1.2fr 1.2fr 1.2fr 90px 100px 130px; gap:10px; align-items:end;
+  }
+  .field-label{ font-size:11px; color:var(--text-dim); font-weight:700; margin-bottom:5px; display:block; }
+  .add-task-grid input{
+    width:100%; padding:10px 12px; border:1px solid var(--card-border); border-radius:9px;
+    font-size:13px; outline:none;
+  }
+  .add-task-grid input:focus{ border-color:var(--accent1); }
+  .add-task-btn{
+    border:none; border-radius:9px; padding:10px 0; width:100%;
+    background:linear-gradient(120deg,var(--accent1),var(--accent2));
+    color:#fff; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .add-task-btn:hover{ opacity:.9; }
+  @media (max-width:900px){ .add-task-grid{ grid-template-columns:1fr 1fr; } }
+
+  .stock-textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--card-border); border-radius:9px;
+    font-size:13px; font-family:monospace; outline:none; resize:vertical;
+  }
+  .stock-textarea:focus{ border-color:var(--accent1); }
+
+  .reward-admin-row{
+    background:#fff; border:1px solid var(--card-border); border-radius:14px;
+    padding:16px 18px; margin-bottom:14px;
+    box-shadow:0 8px 20px -14px rgba(31,127,209,0.25);
+  }
+  .reward-admin-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:14px; gap:10px; flex-wrap:wrap;
+  }
+  .reward-admin-grid{
+    display:grid; grid-template-columns:1.6fr 100px 90px 110px 90px; gap:10px; align-items:end;
+  }
+  @media (max-width:900px){ .reward-admin-grid{ grid-template-columns:1fr 1fr; } }
+
+  /* ----- toolbar / lookup ----- */
+  .toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; flex-wrap:wrap; gap:10px;
+  }
+  .lookup-box{ display:flex; gap:8px; }
+  .lookup-box input, .search-box input{
+    padding:9px 12px; border:1px solid var(--card-border); border-radius:10px;
+    font-size:13px; min-width:220px; outline:none;
+  }
+  .lookup-box input:focus, .search-box input:focus{ border-color:var(--accent1); }
+  .lookup-btn, .search-box button, .tg-save-btn{
+    border:none; border-radius:10px; padding:9px 16px;
+    background:linear-gradient(120deg,var(--accent1),var(--accent2));
+    color:#fff; font-size:13px; font-weight:700; cursor:pointer;
+  }
+
+  .lookup-result{
+    margin-top:18px; padding:18px;
+    background:var(--bg-soft); border:1px solid var(--card-border);
+    border-radius:14px; font-size:13px; display:none;
+  }
+  .lookup-result.show{ display:block; }
+  .lookup-result table{ width:100%; border-collapse:collapse; }
+  .lookup-result td{ padding:6px 4px; border-bottom:1px solid var(--card-border); }
+  .lookup-result td:first-child{ color:var(--text-dim); width:160px; }
+
+  /* ----- telegram config ----- */
+  .tg-config-box{
+    display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    background:var(--bg-soft); border:1px solid var(--card-border); border-radius:14px;
+    padding:16px 18px; margin-bottom:30px;
+  }
+  .tg-config-box input{
+    flex:1; min-width:240px; padding:10px 12px; border:1px solid var(--card-border);
+    border-radius:9px; font-size:13px; outline:none;
+  }
+  .tg-config-box input:focus{ border-color:var(--accent1); }
+
+  /* ----- pending submissions ----- */
+  .submission-row{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;
+    background:#fff; border:1px solid var(--card-border); border-radius:14px;
+    padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 8px 20px -14px rgba(31,127,209,0.25);
+  }
+  .submission-user{ font-weight:700; font-size:14px; margin-bottom:4px; }
+  .submission-task{ font-size:13px; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+  .proof-link{ color:var(--accent2); font-size:13px; word-break:break-all; }
+  .submission-proof-area{
+    display:grid;
+    gap:7px;
+    margin-top:9px;
+    max-width:900px;
+  }
+  .submission-link-line{
+    display:grid;
+    grid-template-columns:145px minmax(0,1fr) auto;
+    gap:8px;
+    align-items:center;
+    padding:8px 10px;
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    background:var(--bg-soft);
+  }
+  .submission-link-label{
+    color:var(--text-dim);
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  .submission-link-value{
+    color:var(--accent2);
+    font-size:12px;
+    line-height:1.45;
+    word-break:break-all;
+    text-decoration:none;
+  }
+  .submission-link-value:hover{ text-decoration:underline; }
+  .submission-copy-btn{
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:6px 9px;
+    background:#fff;
+    color:var(--accent2);
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .submission-copy-btn:hover{ background:#eaf7fc; }
+  .submission-referrer-note{
+    color:var(--gold);
+    font-size:11px;
+    line-height:1.5;
+    padding:0 2px;
+  }
+  .submission-actions{ display:flex; gap:8px; flex-shrink:0; }
+  .approve-btn, .reject-btn{
+    border:none; border-radius:9px; padding:9px 16px; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .approve-btn{ background:rgba(39,174,96,0.13); color:#27ae60; }
+  .approve-btn:hover{ background:rgba(39,174,96,0.25); }
+  .reject-btn{ background:rgba(226,85,85,0.13); color:var(--danger); }
+  .reject-btn:hover{ background:rgba(226,85,85,0.25); }
+
+  .status-pill{ font-size:11px; padding:3px 10px; border-radius:999px; font-weight:700; }
+  .status-done{ background:rgba(39,174,96,0.12); color:#27ae60; }
+  .status-pending{ background:rgba(245,166,35,0.15); color:var(--gold); }
+  .status-rejected{ background:rgba(226,85,85,0.13); color:var(--danger); }
+
+  /* ----- user management ----- */
+  .search-box{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .user-list{
+    display:flex; flex-direction:column; gap:8px; margin-bottom:26px;
+    max-height:260px; overflow-y:auto;
+  }
+  .user-mini-row{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--bg-soft); border:1px solid var(--card-border); border-radius:10px;
+    padding:10px 14px; cursor:pointer; font-size:13px; transition:.15s;
+  }
+  .user-mini-row:hover{ border-color:var(--accent1); }
+  .user-mini-name{ font-weight:700; display:flex; align-items:center; gap:8px; }
+  .user-mini-email{ color:var(--text-dim); font-size:12px; }
+  .user-mini-coins{ font-weight:700; color:var(--gold); }
+
+  .user-profile-box{
+    display:none; background:var(--bg-soft); border:1px solid var(--card-border);
+    border-radius:16px; padding:22px;
+  }
+  .user-profile-box.show{ display:block; }
+  .profile-head{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    padding-bottom:16px; border-bottom:1px solid var(--card-border); margin-bottom:16px;
+  }
+  .profile-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  .lock-btn{
+    border:none; border-radius:9px; padding:9px 16px; font-size:12px; font-weight:700; cursor:pointer;
+    background:#fff; border:1px solid var(--card-border);
+  }
+  .lock-btn:hover{ background:var(--bg-soft); }
+  .coin-edit{ display:flex; gap:6px; align-items:center; }
+  .coin-edit input{
+    width:90px; padding:9px 10px; border:1px solid var(--card-border); border-radius:9px;
+    font-size:13px; outline:none;
+  }
+  .add-coin-btn, .sub-coin-btn{
+    border:none; border-radius:9px; padding:9px 12px; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .add-coin-btn{ background:rgba(39,174,96,0.13); color:#27ae60; }
+  .sub-coin-btn{ background:rgba(226,85,85,0.13); color:var(--danger); }
+
+  .history-table{ width:100%; border-collapse:collapse; font-size:13px; margin-bottom:8px; }
+  .history-table th{
+    text-align:left; font-size:11px; color:var(--text-dim); text-transform:uppercase;
+    padding:8px 6px; border-bottom:1px solid var(--card-border);
+  }
+  .history-table td{ padding:8px 6px; border-bottom:1px solid var(--card-border); vertical-align:top; }
+
+  .toast{
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#16324d; color:#fff; padding:14px 24px; border-radius:12px;
+    font-size:14px; z-index:50; opacity:0; pointer-events:none;
+    transition:opacity .3s, transform .3s;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ----- game PNG icon management ----- */
+  .game-icon-admin-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(220px,1fr));
+    gap:18px;
+  }
+  .game-icon-admin-card{
+    background:#fff;
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 8px 20px -14px rgba(31,127,209,0.25);
+  }
+  .game-icon-admin-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .game-icon-preview-wrap{
+    width:76px;
+    height:76px;
+    flex:0 0 76px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px dashed #b8dceb;
+    border-radius:14px;
+    background:var(--bg-soft);
+    overflow:hidden;
+  }
+  .game-icon-preview{
+    width:64px;
+    height:64px;
+    object-fit:contain;
+    display:block;
+  }
+  .game-icon-preview-fallback{ font-size:38px; line-height:1; }
+  .game-icon-name{ font-size:16px; font-weight:800; margin-bottom:4px; }
+  .game-icon-status{ color:var(--text-dim); font-size:12px; line-height:1.45; }
+  .game-icon-file{
+    width:100%;
+    padding:9px;
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    background:var(--bg-soft);
+    font-size:12px;
+  }
+  .game-icon-actions{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:8px;
+    margin-top:12px;
+  }
+  .game-icon-save-btn,
+  .game-icon-remove-btn{
+    border:none;
+    border-radius:9px;
+    padding:10px 12px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .game-icon-save-btn{
+    background:linear-gradient(120deg,var(--accent1),var(--accent2));
+    color:#fff;
+  }
+  .game-icon-remove-btn{
+    background:rgba(226,85,85,0.12);
+    color:var(--danger);
+  }
+  .game-icon-note{
+    margin-top:18px;
+    padding:12px 14px;
+    border-radius:12px;
+    background:var(--bg-soft);
+    border:1px solid var(--card-border);
+    color:var(--text-dim);
+    font-size:12px;
+    line-height:1.6;
+  }
+
+  @media (max-width:900px){
+    .submission-link-line{ grid-template-columns:1fr; }
+    .submission-copy-btn{ justify-self:start; }
+    .game-icon-admin-grid{ grid-template-columns:1fr; }
+    .task-row{ grid-template-columns:1fr; }
+    .task-row.header-row{ display:none; }
+    .row-code, .thumb-prev{ justify-self:start; }
+  }
+
+
+  /* ===== Dynamic game catalog + multiple shortener configurations ===== */
+  .task-table-scroll{
+    width:100%;
+    overflow-x:auto;
+    padding-bottom:8px;
+  }
+  .task-table-scroll .task-row{
+    min-width:1560px;
+    grid-template-columns:72px minmax(155px,1.1fr) minmax(150px,1fr) minmax(150px,1fr) minmax(220px,1.15fr) minmax(165px,.9fr) 64px 76px 90px 90px 72px 54px;
+  }
+  .captcha-destination-cell{
+    display:flex;
+    gap:6px;
+    align-items:center;
+    min-width:0;
+  }
+  .captcha-destination-cell input{
+    min-width:0;
+    flex:1;
+    background:#f8fcfe;
+    color:var(--text-dim);
+  }
+  .copy-destination-btn{
+    border:none;
+    border-radius:8px;
+    padding:9px 10px;
+    background:rgba(31,127,209,.12);
+    color:var(--accent2);
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .copy-destination-btn:hover{ background:rgba(31,127,209,.2); }
+  .generated-link-cell{
+    display:flex;
+    gap:6px;
+    align-items:center;
+    min-width:0;
+  }
+  .generated-link-cell input{
+    min-width:0;
+    flex:1;
+    background:#f8fcfe;
+    color:var(--text-dim);
+  }
+  .regenerate-link-btn{
+    border:none;
+    border-radius:8px;
+    padding:9px 10px;
+    background:rgba(25,194,224,.13);
+    color:#0f8eaa;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .regenerate-link-btn:hover{ background:rgba(25,194,224,.22); }
+  .captcha-proof-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(31,127,209,.1);
+    border:1px solid rgba(31,127,209,.2);
+    color:var(--accent2);
+    font-size:12px;
+    font-weight:700;
+  }
+  .task-create-grid{
+    grid-template-columns:minmax(180px,1.2fr) minmax(180px,1fr) minmax(180px,1fr) minmax(180px,.9fr) 90px 100px 140px;
+  }
+  .traffic68-guide{
+    margin:-8px 0 24px;
+    padding:16px 18px;
+    border:1px solid rgba(31,127,209,.22);
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(25,194,224,.08),rgba(31,127,209,.06));
+  }
+  .traffic68-guide-title{font-size:14px;font-weight:900;margin-bottom:9px;color:var(--accent2);}
+  .traffic68-steps{display:grid;gap:7px;font-size:12.5px;line-height:1.55;color:var(--text-main);}
+  .traffic68-steps code{padding:2px 6px;border-radius:6px;background:#fff;border:1px solid var(--card-border);color:var(--accent2);text-transform:none;}
+  .traffic68-warning{display:none;margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(245,166,35,.13);border:1px solid rgba(245,166,35,.32);color:#8a5a12;font-size:12px;line-height:1.45;}
+  .traffic68-warning.show{display:block;}
+  .add-task-grid select,
+  .form-control{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--card-border);
+    border-radius:9px;
+    background:#fff;
+    color:var(--text-main);
+    font-size:13px;
+    outline:none;
+  }
+  .add-task-grid select:focus,
+  .form-control:focus{ border-color:var(--accent1); }
+
+  .shortener-form-grid{
+    display:grid;
+    grid-template-columns:1fr 1.4fr 1fr 150px;
+    gap:10px;
+    align-items:end;
+  }
+  .shortener-config-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-top:18px;
+  }
+  .shortener-config-card{
+    display:grid;
+    grid-template-columns:minmax(150px,.9fr) minmax(230px,1.5fr) minmax(160px,1fr) auto auto;
+    gap:10px;
+    align-items:end;
+    padding:14px;
+    background:#fff;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+  }
+  .shortener-empty,
+  .game-admin-empty{
+    padding:18px;
+    text-align:center;
+    color:var(--text-dim);
+    border:1px dashed var(--card-border);
+    border-radius:12px;
+    background:#fff;
+    font-size:13px;
+  }
+  .config-save-btn,
+  .config-delete-btn{
+    border:none;
+    border-radius:9px;
+    padding:10px 14px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .config-save-btn{ background:linear-gradient(120deg,var(--accent1),var(--accent2)); color:#fff; }
+  .config-delete-btn{ background:rgba(226,85,85,.12); color:var(--danger); }
+
+  .game-add-grid{
+    display:grid;
+    grid-template-columns:minmax(180px,1fr) minmax(230px,1.2fr) 92px 150px;
+    gap:12px;
+    align-items:end;
+  }
+  .game-new-preview,
+  .dynamic-game-preview{
+    width:72px;
+    height:72px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px dashed #b8dceb;
+    border-radius:14px;
+    background:#fff;
+    overflow:hidden;
+    font-size:34px;
+  }
+  .game-new-preview img,
+  .dynamic-game-preview img{
+    width:62px;
+    height:62px;
+    object-fit:contain;
+  }
+  .dynamic-game-card .game-icon-admin-head{ margin-bottom:12px; }
+  .dynamic-game-card .game-name-edit{ margin-top:8px; }
+
+  @media (max-width:1100px){
+    .shortener-form-grid,
+    .shortener-config-card,
+    .game-add-grid{ grid-template-columns:1fr 1fr; }
+    .task-create-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:620px){
+    .shortener-form-grid,
+    .shortener-config-card,
+    .game-add-grid,
+    .task-create-grid{ grid-template-columns:1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Nova · Quản trị</div>
+  <a class="back-link" href="home.html">← Về trang chủ</a>
+</header>
+
+<main>
+
+  <div class="admin-tabs">
+    <button class="admin-tab-btn active" data-panel="panel-approval">Chờ duyệt</button>
+    <button class="admin-tab-btn" data-panel="panel-tasks">Nhiệm vụ</button>
+    <button class="admin-tab-btn" data-panel="panel-rewards">Quà tặng</button>
+    <button class="admin-tab-btn" data-panel="panel-users">Người dùng</button>
+    <button class="admin-tab-btn" data-panel="panel-game-icons">Icon game</button>
+    <button class="admin-tab-btn" data-panel="panel-lookup">Tra cứu mã</button>
+  </div>
+
+  <!-- ================= PENDING APPROVAL ================= -->
+  <section class="admin-panel active" id="panel-approval">
+    <h1>Nhiệm vụ chờ duyệt</h1>
+    <div class="sub">Người dùng nộp link minh chứng sau khi làm nhiệm vụ. Duyệt để cộng xu, hoặc từ chối nếu không hợp lệ.</div>
+    <div id="submissionsWrap"></div>
+  </section>
+
+  <!-- ================= TASK MANAGEMENT ================= -->
+  <section class="admin-panel" id="panel-tasks">
+    <h1>Quản lý nhiệm vụ</h1>
+    <div class="sub">Chọn cấu hình Traffic68 khi thêm nhiệm vụ. Hệ thống sẽ tự ghép API QuickLink với <b>Web đích CAPTCHA</b>; người dùng bấm <b>Nhận Nhiệm Vụ</b> là được chuyển thẳng sang trang vượt link.</div>
+
+    <div class="add-task-box">
+      <div class="add-task-grid task-create-grid">
+        <div>
+          <span class="field-label">Tên nhiệm vụ</span>
+          <input type="text" id="newTaskTitle" placeholder="VD: TOOL BUFF LIKE FACEBOOK">
+        </div>
+        <div>
+          <span class="field-label">URL ảnh / GIF</span>
+          <input type="text" id="newTaskImage" placeholder="https://... .png hoặc .gif">
+        </div>
+        <div>
+          <span class="field-label">Link vượt Traffic68</span>
+          <input type="text" id="newTaskLinkPreview" value="Sẽ tạo dạng https://traffic68.com/vuot-link/..." readonly>
+        </div>
+        <div>
+          <span class="field-label">Cấu hình API rút gọn</span>
+          <select id="newTaskShortener" class="form-control">
+            <option value="">Không dùng cấu hình</option>
+          </select>
+        </div>
+        <div>
+          <span class="field-label">Xu thưởng</span>
+          <input type="number" id="newTaskReward" placeholder="30">
+        </div>
+        <div>
+          <span class="field-label">Lượt/ngày</span>
+          <input type="number" id="newTaskLimit" placeholder="1">
+        </div>
+        <button class="add-task-btn" id="addTaskBtn">+ Thêm nhiệm vụ</button>
+      </div>
+    </div>
+
+    <div class="traffic68-guide">
+      <div class="traffic68-guide-title">Tạo và lưu link vượt Traffic68 thật</div>
+      <div class="traffic68-steps">
+        <span><b>1.</b> Lưu API key trong biến môi trường <code>TRAFFIC68_API_KEY</code> trên Vercel; trình duyệt không còn lưu hoặc nhìn thấy key.</span>
+        <span><b>2.</b> Khi thêm nhiệm vụ, website gọi Vercel Function <code>/api/traffic68-link</code> để lấy link thật dạng <code>https://traffic68.com/vuot-link/...</code>.</span>
+        <span><b>3.</b> Link thật được lưu cùng nhiệm vụ. Khi user hoàn thành CAPTCHA, Admin sẽ thấy chính link <code>/vuot-link/...</code> mà user đã làm.</span>
+      </div>
+      <div class="traffic68-warning" id="traffic68ProtocolWarning"></div>
+    </div>
+
+    <div class="task-table-scroll">
+      <div class="task-row header-row">
+        <div>Ảnh</div>
+        <div>Tên nhiệm vụ / Mã</div>
+        <div>URL ảnh hoặc GIF</div>
+        <div>Link vượt Traffic68</div>
+        <div>Web đích CAPTCHA</div>
+        <div>Cấu hình API</div>
+        <div>Xu</div>
+        <div>Lượt/ngày</div>
+        <div>Lượt làm</div>
+        <div>Ghim</div>
+        <div>Lưu</div>
+        <div>Xóa</div>
+      </div>
+
+      <div id="taskRows"></div>
+    </div>
+
+    <!-- ================= SHORTLINK API CONFIG ================= -->
+    <div class="add-task-box" style="margin-top:18px;" id="shortenerConfigBox">
+      <h1 style="font-size:18px;">Danh sách cấu hình API rút gọn link</h1>
+      <div class="sub">Mỗi cấu hình lưu tên, endpoint và bí danh key. API key thật nằm trong Environment Variables của Vercel nên không bị lộ trong HTML, localStorage hoặc DevTools. Với một key duy nhất, dùng bí danh <code>default</code>.</div>
+      <div class="shortener-form-grid">
+        <div>
+          <span class="field-label">Tên cấu hình</span>
+          <input class="form-control" type="text" id="shortenerName" placeholder="VD: Traffic68 chính">
+        </div>
+        <div>
+          <span class="field-label">API endpoint</span>
+          <input class="form-control" type="text" id="shortenerEndpoint" placeholder="https://traffic68.com/api/quicklink/st">
+        </div>
+        <div>
+          <span class="field-label">Bí danh key trên Vercel</span>
+          <input class="form-control" type="text" id="shortenerApiKey" value="default" placeholder="default">
+        </div>
+        <button class="add-task-btn" id="addShortenerBtn" type="button">+ Thêm cấu hình</button>
+      </div>
+      <div class="shortener-config-list" id="shortenerConfigList"></div>
+    </div>
+  </section>
+
+  <!-- ================= REWARDS MANAGEMENT ================= -->
+  <section class="admin-panel" id="panel-rewards">
+    <h1>Quản lý quà tặng</h1>
+    <div class="sub">Thêm phần quà, đặt giá xu để đổi, và nạp kho tài khoản (mỗi dòng: <code>tài khoản|mật khẩu</code>) để hệ thống tự gán cho người dùng khi đổi quà.</div>
+
+    <div class="add-task-box">
+      <span class="field-label">Nội dung cảnh báo hiển thị khi người dùng xác nhận đổi quà</span>
+      <textarea id="redeemWarnInput" rows="3" class="stock-textarea" placeholder="Vui lòng quay video trước khi mua..."></textarea>
+      <button class="add-task-btn" id="saveRedeemWarnBtn" style="margin-top:10px; max-width:200px;">Lưu nội dung cảnh báo</button>
+    </div>
+
+    <div class="add-task-box">
+      <div class="add-task-grid" style="grid-template-columns:1.6fr 110px 90px 150px;">
+        <div>
+          <span class="field-label">Tên phần quà</span>
+          <input type="text" id="newRewardName" placeholder="VD: Tài khoản Netflix 1 tháng">
+        </div>
+        <div>
+          <span class="field-label">Giá (xu)</span>
+          <input type="number" id="newRewardCost" placeholder="200">
+        </div>
+        <div>
+          <span class="field-label">Emoji</span>
+          <input type="text" id="newRewardEmoji" placeholder="🎁">
+        </div>
+        <button class="add-task-btn" id="addRewardBtn">+ Thêm phần quà</button>
+      </div>
+      <div style="margin-top:12px;">
+        <span class="field-label">Kho tài khoản ban đầu (mỗi dòng: tài khoản|mật khẩu)</span>
+        <textarea id="newRewardStock" rows="3" placeholder="user01|pass123&#10;user02|pass456" class="stock-textarea"></textarea>
+      </div>
+    </div>
+
+    <div id="rewardRows"></div>
+  </section>
+
+  <!-- ================= USER MANAGEMENT ================= -->
+  <section class="admin-panel" id="panel-users">
+    <h1>Quản lý người dùng</h1>
+    <div class="sub">Tìm người dùng theo email/gmail, xem nhiệm vụ &amp; lịch sử đổi quà, khóa/mở khóa tài khoản, cộng hoặc trừ xu.</div>
+
+    <div class="search-box">
+      <input type="text" id="userSearchInput" placeholder="Nhập email/gmail người dùng...">
+      <button id="userSearchBtn">Tìm</button>
+    </div>
+
+    <div class="sub" style="margin-bottom:8px;">Danh sách người dùng đã ghi nhận trên hệ thống (bấm để xem chi tiết):</div>
+    <div class="user-list" id="userListWrap"></div>
+
+    <div class="user-profile-box" id="userProfileBox"></div>
+  </section>
+
+  <!-- ================= GAME CATALOG ================= -->
+  <section class="admin-panel" id="panel-game-icons">
+    <h1>Quản lý danh sách game</h1>
+    <div class="sub">Thêm game mới bằng tên và ảnh PNG. Danh sách này tự động tạo nút game ở thanh bên trái và khu vực riêng trên trang chủ.</div>
+
+    <div class="add-task-box">
+      <div class="game-add-grid">
+        <div>
+          <span class="field-label">Tên game</span>
+          <input class="form-control" type="text" id="newGameName" placeholder="VD: PUBG Mobile">
+        </div>
+        <div>
+          <span class="field-label">Ảnh PNG của game</span>
+          <input class="game-icon-file" type="file" id="newGameIconFile" accept="image/png,.png">
+        </div>
+        <div>
+          <span class="field-label">Xem trước</span>
+          <div class="game-new-preview" id="newGamePreview">🎮</div>
+        </div>
+        <button class="add-task-btn" type="button" id="addGameBtn">+ Thêm game</button>
+      </div>
+    </div>
+
+    <div class="game-icon-admin-grid" id="gameAdminList"></div>
+    <div class="game-icon-note">Có thể đổi tên, thay PNG hoặc xóa từng game. Nên dùng PNG nền trong suốt, hình vuông và dung lượng dưới 2 MB; hệ thống tự giảm kích thước tối đa còn 256 × 256 px.</div>
+  </section>
+
+  <!-- ================= LOOKUP ================= -->
+  <section class="admin-panel" id="panel-lookup">
+    <h1>Tra cứu mã nhiệm vụ / đơn đổi quà</h1>
+    <div class="sub">Nhập mã (ví dụ NV-XXXX hoặc DQ-XXXX) từ người dùng để kiểm tra thông tin giao dịch.</div>
+
+    <div class="lookup-box">
+      <input type="text" id="lookupInput" placeholder="Nhập mã nhiệm vụ hoặc mã đổi quà...">
+      <button class="lookup-btn" id="lookupBtn">Tra cứu</button>
+    </div>
+    <div class="lookup-result" id="lookupResult"></div>
+
+    <h1 style="margin-top:46px;">Cấu hình liên kết Telegram</h1>
+    <div class="sub">Đường dẫn này dùng cho nút "Box Telegram" ở trang chủ.</div>
+    <div class="tg-config-box">
+      <input type="text" id="telegramLinkInput" placeholder="https://t.me/your_channel">
+      <button class="tg-save-btn" id="saveTelegramBtn">Lưu liên kết</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* =========================================================================
+     LỚP DỮ LIỆU (MOCK qua localStorage). Khi nối backend thật (Firebase,
+     Supabase...), chỉ cần thay nội dung bên trong các hàm load.../save...
+     dưới đây bằng lời gọi API tương ứng — phần giao diện & logic phía dưới
+     giữ nguyên không cần sửa.
+     ========================================================================= */
+  function loadTasks(){
+    const raw = localStorage.getItem('adminTasksData');
+    return raw ? JSON.parse(raw) : [];
+  }
+  function saveTasks(t){ localStorage.setItem('adminTasksData', JSON.stringify(t)); }
+
+  function loadRewards(){
+    const raw = localStorage.getItem('adminRewardsData');
+    return raw ? JSON.parse(raw) : [];
+  }
+  function saveRewards(r){ localStorage.setItem('adminRewardsData', JSON.stringify(r)); }
+  function parseStockLines(text){
+    return text.split('\n').map(l=> l.trim()).filter(Boolean).map(l=>{
+      const [account, password] = l.split('|').map(s=> (s || '').trim());
+      return { account: account || '', password: password || '' };
+    });
+  }
+
+  function loadSubmissions(){
+    try{ return JSON.parse(localStorage.getItem('pendingSubmissions') || '[]'); }catch(e){ return []; }
+  }
+  function saveSubmissions(s){ localStorage.setItem('pendingSubmissions', JSON.stringify(s)); }
+
+  function loadUsers(){
+    try{ return JSON.parse(localStorage.getItem('mockUsers') || '{}'); }catch(e){ return {}; }
+  }
+  function saveUsers(u){ localStorage.setItem('mockUsers', JSON.stringify(u)); }
+
+  function loadTelegramLink(){ return localStorage.getItem('telegramLink') || 'https://t.me/your_channel'; }
+  function saveTelegramLink(link){ localStorage.setItem('telegramLink', link); }
+
+  const DEFAULT_GAME_CATALOG = [
+    { id:'freefire', name:'Free Fire', fallback:'🔥', image:'' },
+    { id:'lienquan', name:'Liên Quân', fallback:'⚔️', image:'' },
+    { id:'roblox', name:'Roblox', fallback:'🧱', image:'' }
+  ];
+
+  function normalizeGameCatalog(items){
+    if(!Array.isArray(items)) return [];
+    return items.filter(item=>item && item.id && item.name).map(item=>({
+      id:String(item.id),
+      name:String(item.name),
+      fallback:item.fallback || '🎮',
+      image:item.image || '',
+      createdAt:item.createdAt || Date.now()
+    }));
+  }
+  function loadGameCatalog(){
+    try{
+      const saved = normalizeGameCatalog(JSON.parse(localStorage.getItem('gameCatalog') || 'null'));
+      if(saved.length) return saved;
+    }catch(error){}
+    let legacy = {};
+    try{ legacy = JSON.parse(localStorage.getItem('gameIconSettings') || '{}'); }catch(error){}
+    const migrated = DEFAULT_GAME_CATALOG.map(game=>({
+      ...game,
+      image:legacy[game.id] && legacy[game.id].image ? legacy[game.id].image : ''
+    }));
+    saveGameCatalog(migrated);
+    return migrated;
+  }
+  function saveGameCatalog(items){
+    const normalized = normalizeGameCatalog(items);
+    localStorage.setItem('gameCatalog', JSON.stringify(normalized));
+    const legacy = {};
+    normalized.forEach(game=>{ legacy[game.id] = { image:game.image || '' }; });
+    localStorage.setItem('gameIconSettings', JSON.stringify(legacy));
+  }
+
+  function normalizeShortenerConfigs(items){
+    if(!Array.isArray(items)) return [];
+    return items.filter(item=>item && item.id).map(item=>({
+      id:String(item.id),
+      name:String(item.name || 'Cấu hình API'),
+      endpoint:String(item.endpoint || 'https://traffic68.com/api/quicklink/st'),
+      keyAlias:String(item.keyAlias || 'default').trim() || 'default',
+      createdAt:item.createdAt || Date.now()
+    }));
+  }
+  function loadShortenerConfigs(){
+    try{
+      const saved = normalizeShortenerConfigs(JSON.parse(localStorage.getItem('shortenerConfigs') || 'null'));
+      if(saved.length){
+        saveShortenerConfigs(saved); // đồng thời xóa API key cũ khỏi localStorage
+        return saved;
+      }
+    }catch(error){}
+    try{
+      const legacy = JSON.parse(localStorage.getItem('shortenerConfig') || '{}');
+      if(legacy && (legacy.name || legacy.endpoint || legacy.apiKey || legacy.keyAlias)){
+        const migrated = [{
+          id:'shortener-' + Date.now().toString(36),
+          name:legacy.name || 'Traffic68',
+          endpoint:legacy.endpoint || 'https://traffic68.com/api/quicklink/st',
+          keyAlias:legacy.keyAlias || 'default',
+          createdAt:Date.now()
+        }];
+        saveShortenerConfigs(migrated);
+        return migrated;
+      }
+    }catch(error){}
+    const defaults = [{
+      id:'traffic68-default',
+      name:'Traffic68',
+      endpoint:'https://traffic68.com/api/quicklink/st',
+      keyAlias:'default',
+      createdAt:Date.now()
+    }];
+    saveShortenerConfigs(defaults);
+    return defaults;
+  }
+  function saveShortenerConfigs(items){
+    const normalized = normalizeShortenerConfigs(items);
+    localStorage.setItem('shortenerConfigs', JSON.stringify(normalized));
+    if(normalized[0]) localStorage.setItem('shortenerConfig', JSON.stringify(normalized[0]));
+    else localStorage.removeItem('shortenerConfig');
+  }
+
+  const DEFAULT_REDEEM_WARN = 'Vui Lòng Quay Video Trước Khi Mua Không Cắt Ghép Để Tránh Trường Hợp Ăn Tục Bốc Phét Chơi Acc Bị Band Id Hoặc Ban 7 Ngày Xong Bảo Đổi Acc Mới !!';
+  function loadRedeemWarn(){ return localStorage.getItem('redeemWarningNote') || DEFAULT_REDEEM_WARN; }
+  function saveRedeemWarn(text){ localStorage.setItem('redeemWarningNote', text); }
+
+  let tasks = loadTasks();
+  let rewards = loadRewards();
+  let games = loadGameCatalog();
+  let shortenerConfigs = loadShortenerConfigs();
+
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window.__t);
+    window.__t = setTimeout(()=> toast.classList.remove('show'), 2400);
+  }
+  function escapeHtml(value){
+    return String(value ?? '').replace(/[&<>'"]/g, char=>({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;'
+    }[char]));
+  }
+  function makeId(prefix){
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+  }
+  function statusBadge(status){
+    const label = { done:'Đã duyệt', pending:'Chờ duyệt', rejected:'Từ chối' };
+    const cls = { done:'status-done', pending:'status-pending', rejected:'status-rejected' };
+    return `<span class="status-pill ${cls[status] || 'status-pending'}">${label[status] || 'Chờ duyệt'}</span>`;
+  }
+
+  /* ================= ADMIN TABS ================= */
+  document.querySelectorAll('.admin-tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.admin-tab-btn').forEach(b=> b.classList.remove('active'));
+      document.querySelectorAll('.admin-panel').forEach(p=> p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  /* ================= DYNAMIC GAME CATALOG ================= */
+  const pendingGameIconData = {};
+  let pendingNewGameIcon = '';
+
+  function setPreviewContent(target, image, fallback='🎮'){
+    target.replaceChildren();
+    if(image){
+      const img = document.createElement('img');
+      img.src = image;
+      img.alt = 'PNG game';
+      target.appendChild(img);
+    }else{
+      target.textContent = fallback;
+    }
+  }
+
+  function resizePngToDataUrl(file, maxSize=256){
+    return new Promise((resolve, reject)=>{
+      if(file.type !== 'image/png' && !file.name.toLowerCase().endsWith('.png')){
+        reject(new Error('Vui lòng chọn đúng tệp PNG'));
+        return;
+      }
+      if(file.size > 2 * 1024 * 1024){
+        reject(new Error('Ảnh PNG phải nhỏ hơn 2 MB'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = ()=> reject(new Error('Không thể đọc tệp ảnh'));
+      reader.onload = ()=>{
+        const image = new Image();
+        image.onerror = ()=> reject(new Error('Tệp PNG không hợp lệ'));
+        image.onload = ()=>{
+          const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
+          const width = Math.max(1, Math.round(image.naturalWidth * scale));
+          const height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext('2d');
+          context.clearRect(0,0,width,height);
+          context.drawImage(image,0,0,width,height);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderGameAdmin(){
+    const list = document.getElementById('gameAdminList');
+    list.replaceChildren();
+    if(!games.length){
+      const empty = document.createElement('div');
+      empty.className = 'game-admin-empty';
+      empty.textContent = 'Chưa có game nào. Hãy thêm game bằng biểu mẫu phía trên.';
+      list.appendChild(empty);
+      return;
+    }
+
+    games.forEach((game, index)=>{
+      const card = document.createElement('div');
+      card.className = 'game-icon-admin-card dynamic-game-card';
+      card.dataset.gameId = game.id;
+      card.innerHTML = `
+        <div class="game-icon-admin-head">
+          <div class="dynamic-game-preview" data-game-preview></div>
+          <div style="min-width:0;flex:1;">
+            <div class="game-icon-name">${escapeHtml(game.name)}</div>
+            <div class="game-icon-status">ID: ${escapeHtml(game.id)}</div>
+          </div>
+        </div>
+        <label class="field-label">Tên game</label>
+        <input class="form-control game-name-edit" type="text" data-game-name value="${escapeHtml(game.name)}">
+        <label class="field-label" style="margin-top:12px;">Thay ảnh PNG</label>
+        <input class="game-icon-file" type="file" data-game-file accept="image/png,.png">
+        <div class="game-icon-actions">
+          <button class="game-icon-save-btn" type="button" data-game-save>Lưu thay đổi</button>
+          <button class="game-icon-remove-btn" type="button" data-game-delete>Xóa game</button>
+        </div>`;
+      list.appendChild(card);
+
+      const preview = card.querySelector('[data-game-preview]');
+      setPreviewContent(preview, game.image, game.fallback || '🎮');
+
+      card.querySelector('[data-game-file]').addEventListener('change', async event=>{
+        const file = event.target.files && event.target.files[0];
+        if(!file) return;
+        try{
+          const dataUrl = await resizePngToDataUrl(file);
+          pendingGameIconData[game.id] = dataUrl;
+          setPreviewContent(preview, dataUrl, game.fallback || '🎮');
+        }catch(error){
+          event.target.value = '';
+          delete pendingGameIconData[game.id];
+          showToast(error.message || 'Không thể xử lý ảnh PNG');
+        }
+      });
+
+      card.querySelector('[data-game-save]').addEventListener('click', ()=>{
+        const name = card.querySelector('[data-game-name]').value.trim();
+        if(!name){ showToast('Vui lòng nhập tên game'); return; }
+        games[index].name = name;
+        if(pendingGameIconData[game.id]) games[index].image = pendingGameIconData[game.id];
+        delete pendingGameIconData[game.id];
+        saveGameCatalog(games);
+        renderGameAdmin();
+        showToast(`Đã lưu game "${name}"`);
+      });
+
+      card.querySelector('[data-game-delete]').addEventListener('click', ()=>{
+        if(!confirm(`Xóa game "${game.name}" khỏi menu trang chủ?`)) return;
+        games.splice(index, 1);
+        delete pendingGameIconData[game.id];
+        saveGameCatalog(games);
+        renderGameAdmin();
+        showToast(`Đã xóa game "${game.name}"`);
+      });
+    });
+  }
+
+  document.getElementById('newGameIconFile').addEventListener('change', async event=>{
+    const file = event.target.files && event.target.files[0];
+    if(!file) return;
+    try{
+      pendingNewGameIcon = await resizePngToDataUrl(file);
+      setPreviewContent(document.getElementById('newGamePreview'), pendingNewGameIcon);
+    }catch(error){
+      event.target.value = '';
+      pendingNewGameIcon = '';
+      setPreviewContent(document.getElementById('newGamePreview'), '');
+      showToast(error.message || 'Không thể xử lý ảnh PNG');
+    }
+  });
+
+  document.getElementById('addGameBtn').addEventListener('click', ()=>{
+    const nameInput = document.getElementById('newGameName');
+    const name = nameInput.value.trim();
+    if(!name){ showToast('Vui lòng nhập tên game'); return; }
+    if(!pendingNewGameIcon){ showToast('Vui lòng chọn ảnh PNG của game'); return; }
+    const game = {
+      id:makeId('game'),
+      name,
+      image:pendingNewGameIcon,
+      fallback:'🎮',
+      createdAt:Date.now()
+    };
+    games.push(game);
+    saveGameCatalog(games);
+    nameInput.value = '';
+    document.getElementById('newGameIconFile').value = '';
+    pendingNewGameIcon = '';
+    setPreviewContent(document.getElementById('newGamePreview'), '');
+    renderGameAdmin();
+    showToast(`Đã thêm game "${name}"`);
+  });
+
+  renderGameAdmin();
+
+  /* ================= MULTIPLE SHORTENER CONFIGS ================= */
+  function fillShortenerSelect(select, selectedId=''){
+    select.replaceChildren();
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = 'Không dùng cấu hình';
+    select.appendChild(empty);
+    shortenerConfigs.forEach(config=>{
+      const option = document.createElement('option');
+      option.value = config.id;
+      option.textContent = config.name;
+      option.selected = config.id === selectedId;
+      select.appendChild(option);
+    });
+    select.value = selectedId || '';
+  }
+
+  function renderNewTaskShortenerSelect(){
+    fillShortenerSelect(document.getElementById('newTaskShortener'), document.getElementById('newTaskShortener').value);
+    if(typeof updateNewTaskLinkPreview === 'function') updateNewTaskLinkPreview();
+  }
+
+  function renderShortenerConfigManager(){
+    const list = document.getElementById('shortenerConfigList');
+    list.replaceChildren();
+    if(!shortenerConfigs.length){
+      const empty = document.createElement('div');
+      empty.className = 'shortener-empty';
+      empty.textContent = 'Chưa có cấu hình API nào.';
+      list.appendChild(empty);
+    }
+
+    shortenerConfigs.forEach((config, index)=>{
+      const card = document.createElement('div');
+      card.className = 'shortener-config-card';
+      card.innerHTML = `
+        <div><span class="field-label">Tên cấu hình</span><input class="form-control" data-config-name value="${escapeHtml(config.name)}"></div>
+        <div><span class="field-label">API endpoint</span><input class="form-control" data-config-endpoint value="${escapeHtml(config.endpoint)}"></div>
+        <div><span class="field-label">Bí danh key trên Vercel</span><input class="form-control" data-config-alias value="${escapeHtml(config.keyAlias || 'default')}"></div>
+        <button class="config-save-btn" type="button" data-config-save>Lưu</button>
+        <button class="config-delete-btn" type="button" data-config-delete>Xóa</button>`;
+      list.appendChild(card);
+
+      card.querySelector('[data-config-save]').addEventListener('click', async ()=>{
+        const name = card.querySelector('[data-config-name]').value.trim();
+        const endpoint = card.querySelector('[data-config-endpoint]').value.trim();
+        const keyAlias = card.querySelector('[data-config-alias]').value.trim() || 'default';
+        if(!name || !endpoint){ showToast('Vui lòng nhập tên và API endpoint'); return; }
+        try{ validateTraffic68Endpoint(endpoint); }
+        catch(error){ showToast(error.message); return; }
+        shortenerConfigs[index] = { ...shortenerConfigs[index], name, endpoint, keyAlias };
+        saveShortenerConfigs(shortenerConfigs);
+        showToast('Đang tạo lại link /vuot-link/...');
+        const failed = await refreshLinksForConfig(config.id);
+        renderShortenerConfigManager();
+        renderTaskRows();
+        showToast(failed.length
+          ? `Đã lưu cấu hình; ${failed.length} nhiệm vụ chưa tạo lại được link`
+          : `Đã lưu cấu hình và tạo lại link thật cho "${name}"`);
+      });
+
+      card.querySelector('[data-config-delete]').addEventListener('click', ()=>{
+        if(!confirm(`Xóa cấu hình "${config.name}"?`)) return;
+        const removedId = config.id;
+        shortenerConfigs.splice(index, 1);
+        tasks.forEach(task=>{
+          if(task.shortenerId === removedId){
+            task.shortenerId = '';
+            task.link = '';
+          }
+        });
+        saveTasks(tasks);
+        saveShortenerConfigs(shortenerConfigs);
+        renderShortenerConfigManager();
+        renderTaskRows();
+        showToast(`Đã xóa cấu hình "${config.name}"`);
+      });
+    });
+    renderNewTaskShortenerSelect();
+  }
+
+  document.getElementById('addShortenerBtn').addEventListener('click', ()=>{
+    const nameInput = document.getElementById('shortenerName');
+    const endpointInput = document.getElementById('shortenerEndpoint');
+    const keyInput = document.getElementById('shortenerApiKey');
+    const name = nameInput.value.trim();
+    const endpoint = endpointInput.value.trim();
+    const keyAlias = keyInput.value.trim() || 'default';
+    if(!name || !endpoint){ showToast('Vui lòng nhập tên và API endpoint'); return; }
+    try{ validateTraffic68Endpoint(endpoint); }
+    catch(error){ showToast(error.message); return; }
+    shortenerConfigs.push({ id:makeId('shortener'), name, endpoint, keyAlias, createdAt:Date.now() });
+    saveShortenerConfigs(shortenerConfigs);
+    nameInput.value = '';
+    endpointInput.value = '';
+    keyInput.value = 'default';
+    renderShortenerConfigManager();
+    renderTaskRows();
+    showToast(`Đã thêm cấu hình "${name}"`);
+  });
+
+  renderShortenerConfigManager();
+
+  /* ================= TASK MANAGEMENT ================= */
+  function getCaptchaDestination(taskId){
+    const url = new URL('captcha.html', window.location.href);
+    url.searchParams.set('task', taskId);
+    return url.href;
+  }
+
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    return Promise.resolve();
+  }
+
+  function isValidTaskLink(value){
+    try{
+      const parsed = new URL(String(value || '').trim());
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    }catch(e){
+      return false;
+    }
+  }
+
+  function updateTraffic68ProtocolWarning(){
+    const box = document.getElementById('traffic68ProtocolWarning');
+    if(!box) return;
+    const host = String(window.location.hostname || '').toLowerCase();
+    const isLocalHost = host === '127.0.0.1' || host === 'localhost';
+    box.classList.add('show');
+    if(window.location.protocol === 'file:' || isLocalHost){
+      box.textContent = 'Bạn đang chạy cục bộ. Có thể kiểm tra giao diện bằng vercel dev, nhưng Traffic68 chỉ tạo link dùng thật khi web đích CAPTCHA đã có URL HTTPS công khai trên Vercel.';
+    }else{
+      box.textContent = 'Đang dùng Vercel Function /api/traffic68-link. Hãy đặt TRAFFIC68_API_KEY trong Project Settings → Environment Variables rồi deploy lại.';
+    }
+  }
+
+  updateTraffic68ProtocolWarning();
+
+  function getShortenerConfig(configId){
+    return shortenerConfigs.find(config=>String(config.id) === String(configId || '')) || null;
+  }
+
+  function validateTraffic68Endpoint(value){
+    let apiUrl;
+    try{ apiUrl = new URL(String(value || '').trim()); }
+    catch(error){ throw new Error('API endpoint không hợp lệ'); }
+    if(apiUrl.protocol !== 'https:' || apiUrl.hostname !== 'traffic68.com' || apiUrl.pathname.replace(/\/$/, '') !== '/api/quicklink/st'){
+      throw new Error('Endpoint chỉ được phép là https://traffic68.com/api/quicklink/st');
+    }
+    return apiUrl.origin + apiUrl.pathname.replace(/\/$/, '');
+  }
+
+  function isTraffic68ShortUrl(value){
+    try{
+      const url = new URL(String(value || '').trim());
+      return url.protocol === 'https:' &&
+        (url.hostname === 'traffic68.com' || url.hostname.endsWith('.traffic68.com')) &&
+        /^\/vuot-link\/[^/?#]+/.test(url.pathname);
+    }catch(error){
+      return false;
+    }
+  }
+
+  function isLocalOrPrivateDestination(value){
+    try{
+      const url = new URL(String(value || '').trim());
+      const host = url.hostname.toLowerCase();
+      return host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === '0.0.0.0' ||
+        host === '::1' ||
+        /^10\./.test(host) ||
+        /^192\.168\./.test(host) ||
+        /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+        host.endsWith('.local');
+    }catch(error){
+      return true;
+    }
+  }
+
+  async function requestTraffic68ShortUrl(config, destination){
+    if(isLocalOrPrivateDestination(destination)){
+      throw new Error('Web đích CAPTCHA đang là địa chỉ cục bộ (' + destination + '). Hãy deploy lên Vercel rồi tạo link lại.');
+    }
+    const endpoint = validateTraffic68Endpoint(config && config.endpoint);
+    let response;
+    try{
+      response = await fetch('/api/traffic68-link', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({
+          endpoint,
+          keyAlias:String((config && config.keyAlias) || 'default').trim() || 'default',
+          destination
+        })
+      });
+    }catch(error){
+      throw new Error('Không kết nối được Vercel Function /api/traffic68-link.');
+    }
+
+    let result = {};
+    try{ result = await response.json(); }
+    catch(error){ throw new Error('Vercel Function không trả JSON hợp lệ.'); }
+    if(!response.ok || !result.ok){
+      throw new Error(result.error || `Không tạo được link Traffic68 (HTTP ${response.status})`);
+    }
+    if(!isTraffic68ShortUrl(result.shortUrl)){
+      throw new Error('API chưa trả về link dạng traffic68.com/vuot-link/...');
+    }
+    return { shortUrl:result.shortUrl };
+  }
+
+  async function generateTaskQuickLink(taskId, shortenerId){
+    const config = getShortenerConfig(shortenerId);
+    return requestTraffic68ShortUrl(config, getCaptchaDestination(taskId));
+  }
+
+  async function refreshLinksForConfig(configId){
+    let changed = false;
+    const failed = [];
+    for(const task of tasks){
+      if(String(task.shortenerId || '') !== String(configId || '')) continue;
+      try{
+        const generated = await generateTaskQuickLink(task.id, configId);
+        task.link = generated.shortUrl;
+        changed = true;
+      }catch(error){
+        failed.push(task.title || task.id);
+      }
+    }
+    if(changed) saveTasks(tasks);
+    return failed;
+  }
+
+  function updateNewTaskLinkPreview(){
+    const preview = document.getElementById('newTaskLinkPreview');
+    const select = document.getElementById('newTaskShortener');
+    if(!preview || !select) return;
+    const config = getShortenerConfig(select.value);
+    preview.value = config
+      ? 'Sẽ tạo link thật: https://traffic68.com/vuot-link/...'
+      : 'Chọn cấu hình API để tạo link vượt';
+  }
+
+  document.getElementById('newTaskShortener').addEventListener('change', updateNewTaskLinkPreview);
+
+  function renderTaskRows(){
+    const wrap = document.getElementById('taskRows');
+    wrap.innerHTML = '';
+    tasks.forEach((task, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.innerHTML = `
+        <img class="thumb-prev" src="${task.image || ''}" onerror="this.style.opacity=0.2;this.src='';">
+        <div>
+          <div class="row-title">${task.title}</div>
+          <span class="row-code">${task.id}</span>
+        </div>
+        <input class="img-input" type="text" placeholder="https://... .png hoặc .gif" value="${task.image || ''}" data-field="image" data-idx="${idx}">
+        <div class="generated-link-cell">
+          <input class="img-input" type="text" readonly placeholder="Bấm Tạo link để lấy URL /vuot-link/..." value="${isTraffic68ShortUrl(task.link) ? task.link : ''}" data-field="link" data-idx="${idx}" title="Link Traffic68 thật mà user sẽ vượt">
+          <button class="regenerate-link-btn" type="button" data-action="regenerate-link" data-idx="${idx}">${isTraffic68ShortUrl(task.link) ? 'Tạo lại' : 'Tạo link'}</button>
+        </div>
+        <div class="captcha-destination-cell">
+          <input class="img-input" type="text" readonly value="${getCaptchaDestination(task.id)}" title="Dùng URL này làm web đích của shortlink">
+          <button class="copy-destination-btn" type="button" data-action="copy-destination" data-task-id="${task.id}">Sao chép</button>
+        </div>
+        <select class="img-input form-control" data-field="shortenerId" data-idx="${idx}"></select>
+        <input class="reward-input" type="number" value="${task.reward}" data-field="reward" data-idx="${idx}">
+        <input class="reward-input" type="number" value="${task.dailyLimit || 1}" data-field="dailyLimit" data-idx="${idx}">
+        <div class="stats-mini">👁️ ${task.views} · ✅ ${task.sold}</div>
+        <button class="pin-btn ${task.pinned ? 'pinned':'unpinned'}" data-idx="${idx}" data-action="pin">
+          ${task.pinned ? '📌 Đã ghim' : 'Ghim'}
+        </button>
+        <button class="save-btn" data-idx="${idx}" data-action="save">Lưu</button>
+        <button class="del-btn" data-idx="${idx}" data-action="delete">🗑</button>
+      `;
+      fillShortenerSelect(row.querySelector('[data-field="shortenerId"]'), task.shortenerId || '');
+      wrap.appendChild(row);
+    });
+
+    wrap.querySelectorAll('[data-action="copy-destination"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const url = getCaptchaDestination(btn.dataset.taskId);
+        copyText(url).then(()=> showToast('Đã sao chép web đích CAPTCHA'));
+      });
+    });
+
+    wrap.querySelectorAll('[data-action="regenerate-link"]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const i = +btn.dataset.idx;
+        const row = btn.closest('.task-row');
+        const shortenerId = row.querySelector('[data-field="shortenerId"]').value;
+        if(!shortenerId){ showToast('Vui lòng chọn cấu hình API'); return; }
+        btn.disabled = true;
+        btn.textContent = 'Đang tạo...';
+        try{
+          const generated = await generateTaskQuickLink(tasks[i].id, shortenerId);
+          tasks[i].shortenerId = shortenerId;
+          tasks[i].link = generated.shortUrl;
+          saveTasks(tasks);
+          renderTaskRows();
+          showToast('Đã lưu link Traffic68 dạng /vuot-link/...');
+        }catch(error){
+          btn.disabled = false;
+          btn.textContent = 'Thử lại';
+          showToast(error.message);
+        }
+      });
+    });
+
+    wrap.querySelectorAll('[data-action="pin"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = +btn.dataset.idx;
+        tasks[i].pinned = !tasks[i].pinned;
+        saveTasks(tasks);
+        renderTaskRows();
+        showToast(tasks[i].pinned ? `Đã ghim "${tasks[i].title}"` : `Đã bỏ ghim "${tasks[i].title}"`);
+      });
+    });
+
+    wrap.querySelectorAll('[data-action="save"]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const i = +btn.dataset.idx;
+        const row = btn.closest('.task-row');
+        const img = row.querySelector('[data-field="image"]').value.trim();
+        const shortenerId = row.querySelector('[data-field="shortenerId"]').value;
+        if(!shortenerId){ showToast('Vui lòng chọn cấu hình API cho nhiệm vụ'); return; }
+        let generated;
+        btn.disabled = true;
+        btn.textContent = 'Đang lưu...';
+        try{ generated = await generateTaskQuickLink(tasks[i].id, shortenerId); }
+        catch(error){ btn.disabled = false; btn.textContent = 'Lưu'; showToast(error.message); return; }
+        const reward = parseInt(row.querySelector('[data-field="reward"]').value, 10) || 0;
+        const dailyLimit = parseInt(row.querySelector('[data-field="dailyLimit"]').value, 10) || 1;
+        tasks[i].image = img;
+        tasks[i].link = generated.shortUrl;
+        tasks[i].shortenerId = shortenerId;
+        tasks[i].reward = reward;
+        tasks[i].dailyLimit = dailyLimit;
+        saveTasks(tasks);
+        renderTaskRows();
+        showToast(`Đã lưu link /vuot-link/ cho "${tasks[i].title}"`);
+      });
+    });
+
+    wrap.querySelectorAll('[data-action="delete"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = +btn.dataset.idx;
+        const title = tasks[i].title;
+        if(!confirm(`Xóa nhiệm vụ "${title}"?`)) return;
+        tasks.splice(i,1);
+        saveTasks(tasks);
+        renderTaskRows();
+        showToast(`Đã xóa nhiệm vụ "${title}"`);
+      });
+    });
+  }
+
+  document.getElementById('addTaskBtn').addEventListener('click', async ()=>{
+    const title = document.getElementById('newTaskTitle').value.trim();
+    const image = document.getElementById('newTaskImage').value.trim();
+    const shortenerId = document.getElementById('newTaskShortener').value;
+    const reward = parseInt(document.getElementById('newTaskReward').value, 10) || 0;
+    const dailyLimit = parseInt(document.getElementById('newTaskLimit').value, 10) || 1;
+    if(!title){ showToast('Vui lòng nhập tên nhiệm vụ'); return; }
+    if(!shortenerId){ showToast('Vui lòng chọn cấu hình API rút gọn'); return; }
+
+    const id = 'T' + Date.now().toString(36).toUpperCase().slice(-6);
+    const addButton = document.getElementById('addTaskBtn');
+    let generated;
+    addButton.disabled = true;
+    addButton.textContent = 'Đang tạo link...';
+    try{ generated = await generateTaskQuickLink(id, shortenerId); }
+    catch(error){ addButton.disabled = false; addButton.textContent = '+ Thêm nhiệm vụ'; showToast(error.message); return; }
+    tasks.push({
+      id, title, desc:'', image,
+      link:generated.shortUrl,
+      shortenerId, reward, dailyLimit, pinned:false, views:0, sold:0
+    });
+    saveTasks(tasks);
+
+    document.getElementById('newTaskTitle').value = '';
+    document.getElementById('newTaskImage').value = '';
+    document.getElementById('newTaskShortener').value = '';
+    updateNewTaskLinkPreview();
+    document.getElementById('newTaskReward').value = '';
+    document.getElementById('newTaskLimit').value = '';
+
+    addButton.disabled = false;
+    addButton.textContent = '+ Thêm nhiệm vụ';
+    renderTaskRows();
+    showToast(`Đã thêm nhiệm vụ với link Traffic68 /vuot-link/...`);
+  });
+
+  /* ================= REWARDS MANAGEMENT ================= */
+  function renderRewardRows(){
+    const wrap = document.getElementById('rewardRows');
+    wrap.innerHTML = '';
+    rewards.forEach((r, idx)=>{
+      const stock = (r.accounts || []).length;
+      const row = document.createElement('div');
+      row.className = 'reward-admin-row';
+      row.innerHTML = `
+        <div class="reward-admin-head">
+          <div>
+            <div class="row-title">${r.emoji || '🎁'} ${r.name}</div>
+            <span class="row-code">${r.id}</span>
+          </div>
+          <button class="del-btn" data-idx="${idx}" data-action="delete-reward" style="width:auto; padding:8px 14px;">🗑 Xóa phần quà</button>
+        </div>
+        <div class="reward-admin-grid">
+          <div>
+            <span class="field-label">Tên phần quà</span>
+            <input class="img-input" type="text" value="${r.name}" data-field="name" data-idx="${idx}">
+          </div>
+          <div>
+            <span class="field-label">Giá (xu)</span>
+            <input class="reward-input" type="number" value="${r.cost}" data-field="cost" data-idx="${idx}">
+          </div>
+          <div>
+            <span class="field-label">Emoji</span>
+            <input class="reward-input" type="text" value="${r.emoji || ''}" data-field="emoji" data-idx="${idx}">
+          </div>
+          <div>
+            <span class="field-label">Tồn kho</span>
+            <div class="stats-mini" style="padding-top:9px; text-align:left;">${stock} tài khoản</div>
+          </div>
+          <button class="save-btn" data-idx="${idx}" data-action="save-reward">Lưu</button>
+        </div>
+        <div style="margin-top:12px;">
+          <span class="field-label">Nạp thêm kho tài khoản (mỗi dòng: tài khoản|mật khẩu)</span>
+          <textarea class="stock-textarea" rows="2" data-idx="${idx}" placeholder="user03|pass789"></textarea>
+          <button class="add-task-btn" data-idx="${idx}" data-action="restock" style="margin-top:8px; max-width:160px;">+ Nạp kho</button>
+        </div>
+      `;
+      wrap.appendChild(row);
+    });
+
+    wrap.querySelectorAll('[data-action="save-reward"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = +btn.dataset.idx;
+        const row = btn.closest('.reward-admin-row');
+        const name = row.querySelector('[data-field="name"]').value.trim();
+        const cost = parseInt(row.querySelector('[data-field="cost"]').value, 10) || 0;
+        const emoji = row.querySelector('[data-field="emoji"]').value.trim() || '🎁';
+        rewards[i].name = name;
+        rewards[i].cost = cost;
+        rewards[i].emoji = emoji;
+        saveRewards(rewards);
+        renderRewardRows();
+        showToast(`Đã lưu thay đổi cho "${name}"`);
+      });
+    });
+
+    wrap.querySelectorAll('[data-action="restock"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = +btn.dataset.idx;
+        const textarea = btn.closest('.reward-admin-row').querySelector('.stock-textarea');
+        const newAccounts = parseStockLines(textarea.value);
+        if(newAccounts.length === 0){ showToast('Vui lòng nhập ít nhất 1 dòng tài khoản|mật khẩu'); return; }
+        rewards[i].accounts = (rewards[i].accounts || []).concat(newAccounts);
+        saveRewards(rewards);
+        renderRewardRows();
+        showToast(`Đã nạp thêm ${newAccounts.length} tài khoản cho "${rewards[i].name}"`);
+      });
+    });
+
+    wrap.querySelectorAll('[data-action="delete-reward"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = +btn.dataset.idx;
+        const name = rewards[i].name;
+        if(!confirm(`Xóa phần quà "${name}"?`)) return;
+        rewards.splice(i,1);
+        saveRewards(rewards);
+        renderRewardRows();
+        showToast(`Đã xóa phần quà "${name}"`);
+      });
+    });
+  }
+
+  document.getElementById('addRewardBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('newRewardName').value.trim();
+    const cost = parseInt(document.getElementById('newRewardCost').value, 10) || 0;
+    const emoji = document.getElementById('newRewardEmoji').value.trim() || '🎁';
+    const stockText = document.getElementById('newRewardStock').value;
+    if(!name || !cost){ showToast('Vui lòng nhập tên và giá xu hợp lệ'); return; }
+
+    const id = 'R' + Date.now().toString(36).toUpperCase().slice(-6);
+    rewards.push({ id, name, cost, emoji, accounts: parseStockLines(stockText) });
+    saveRewards(rewards);
+
+    document.getElementById('newRewardName').value = '';
+    document.getElementById('newRewardCost').value = '';
+    document.getElementById('newRewardEmoji').value = '';
+    document.getElementById('newRewardStock').value = '';
+
+    renderRewardRows();
+    showToast(`Đã thêm phần quà "${name}"`);
+  });
+
+  /* ================= PENDING SUBMISSIONS ================= */
+  function isSafeHttpLink(value){
+    try{
+      const url = new URL(String(value || '').trim());
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    }catch(e){
+      return false;
+    }
+  }
+
+  function submissionLinkRow(label, value){
+    if(!isSafeHttpLink(value)) return '';
+    const safe = escapeHtml(value);
+    return `
+      <div class="submission-link-line">
+        <span class="submission-link-label">${escapeHtml(label)}</span>
+        <a class="submission-link-value" href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>
+        <button class="submission-copy-btn" type="button" data-copy-submission-link="${safe}">Sao chép</button>
+      </div>`;
+  }
+
+  function exactTraffic68Link(...values){
+    for(const value of values){
+      if(isTraffic68ShortUrl(value)) return String(value).trim();
+    }
+    return '';
+  }
+
+  function renderSubmissions(){
+    const subs = loadSubmissions().filter(s=> s.status === 'pending');
+    const wrap = document.getElementById('submissionsWrap');
+    if(subs.length === 0){
+      wrap.innerHTML = `<div class="sub">Không có nhiệm vụ nào đang chờ duyệt.</div>`;
+      return;
+    }
+    wrap.innerHTML = subs.map(s=>{
+      const task = tasks.find(item=> String(item.id) === String(s.taskId || ''));
+      const trafficLink = exactTraffic68Link(
+        s.shortLinkUrl,
+        s.link,
+        s.quickLinkUrl,
+        s.trafficReferrer,
+        s.referrerUrl
+      );
+      const captchaLink = String(s.captchaUrl || s.destinationUrl || '').trim();
+
+      const linkRows = [
+        trafficLink ? submissionLinkRow('Link Traffic68 user đã làm', trafficLink) : '',
+        captchaLink && captchaLink !== trafficLink ? submissionLinkRow('Web đích CAPTCHA', captchaLink) : ''
+      ].join('');
+
+      return `
+      <div class="submission-row">
+        <div>
+          <div class="submission-user">${escapeHtml(s.userName || 'Ẩn danh')} <span style="color:var(--text-dim); font-weight:400;">(${escapeHtml(s.userEmail || '')})</span></div>
+          <div class="submission-task">${escapeHtml(s.taskTitle || '')} <span class="row-code">${escapeHtml(s.id || '')}</span></div>
+          ${s.verification === 'captcha' ? `<span class="captcha-proof-badge">✓ Đã xác minh CAPTCHA phép cộng</span>` : ''}
+          <div class="submission-proof-area">
+            ${linkRows || '<div class="submission-referrer-note">Không có link đối chiếu được lưu cho lượt làm này.</div>'}
+            ${s.verification === 'captcha' && !trafficLink
+              ? '<div class="submission-referrer-note">⚠ Lượt cũ này chưa lưu link /vuot-link/. Hãy bấm “Tạo link” lại cho nhiệm vụ; các lượt mới sẽ lưu chính xác link Traffic68 user đã làm.</div>'
+              : ''}
+          </div>
+          <div style="color:var(--text-dim); font-size:12px; margin-top:7px;">${new Date(s.date).toLocaleString('vi-VN')} · +${Number(s.reward || 0)} xu</div>
+        </div>
+        <div class="submission-actions">
+          <button class="approve-btn" data-id="${escapeHtml(s.id || '')}">✅ Duyệt</button>
+          <button class="reject-btn" data-id="${escapeHtml(s.id || '')}">✖ Từ chối</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    wrap.querySelectorAll('.approve-btn').forEach(b=> b.addEventListener('click', ()=> approveSubmission(b.dataset.id)));
+    wrap.querySelectorAll('.reject-btn').forEach(b=> b.addEventListener('click', ()=> rejectSubmission(b.dataset.id)));
+    wrap.querySelectorAll('[data-copy-submission-link]').forEach(button=>{
+      button.addEventListener('click', ()=>{
+        copyText(button.dataset.copySubmissionLink || '')
+          .then(()=> showToast('Đã sao chép link đối chiếu'))
+          .catch(()=> showToast('Không thể sao chép link'));
+      });
+    });
+  }
+
+  function approveSubmission(id){
+    const subs = loadSubmissions();
+    const sub = subs.find(s=> s.id === id);
+    if(!sub) return;
+    sub.status = 'done';
+
+    const users = loadUsers();
+    const user = users[sub.userEmail];
+    if(user){
+      user.coins = (user.coins || 0) + sub.reward;
+      const hist = (user.taskHistory || []).find(h=> h.code === sub.id);
+      if(hist) hist.status = 'done';
+      users[sub.userEmail] = user;
+      saveUsers(users);
+    }
+
+    const task = tasks.find(t=> t.id === sub.taskId);
+    if(task) task.sold = (task.sold || 0) + 1;
+    saveTasks(tasks);
+
+    saveSubmissions(subs);
+    renderSubmissions();
+    renderTaskRows();
+    renderUserList();
+    showToast(`Đã duyệt nhiệm vụ "${sub.taskTitle}" · cộng ${sub.reward} xu cho ${sub.userEmail}`);
+  }
+
+  function rejectSubmission(id){
+    const subs = loadSubmissions();
+    const sub = subs.find(s=> s.id === id);
+    if(!sub) return;
+    sub.status = 'rejected';
+
+    const users = loadUsers();
+    const user = users[sub.userEmail];
+    if(user){
+      const hist = (user.taskHistory || []).find(h=> h.code === sub.id);
+      if(hist) hist.status = 'rejected';
+      if(user.dailyDone && user.dailyDone[sub.taskId]){
+        user.dailyDone[sub.taskId].count = Math.max(0, user.dailyDone[sub.taskId].count - 1);
+      }
+      users[sub.userEmail] = user;
+      saveUsers(users);
+    }
+
+    saveSubmissions(subs);
+    renderSubmissions();
+    renderUserList();
+    showToast(`Đã từ chối nhiệm vụ "${sub.taskTitle}" của ${sub.userEmail}`);
+  }
+
+  /* ================= USER MANAGEMENT ================= */
+  let currentProfileEmail = null;
+
+  function renderUserList(){
+    const users = loadUsers();
+    const arr = Object.values(users).sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
+    const wrap = document.getElementById('userListWrap');
+    if(arr.length === 0){
+      wrap.innerHTML = `<div class="sub">Chưa có người dùng nào được ghi nhận (người dùng cần mở trang chủ ít nhất 1 lần).</div>`;
+      return;
+    }
+    wrap.innerHTML = arr.map(u=>`
+      <div class="user-mini-row" data-email="${u.email}">
+        <div>
+          <div class="user-mini-name">${u.name || 'Khách'} ${u.locked ? '<span class="status-pill status-rejected">Đã khóa</span>' : ''}</div>
+          <div class="user-mini-email">${u.email}</div>
+        </div>
+        <div class="user-mini-coins">${u.coins || 0} xu</div>
+      </div>
+    `).join('');
+    wrap.querySelectorAll('.user-mini-row').forEach(row=>{
+      row.addEventListener('click', ()=>{
+        document.getElementById('userSearchInput').value = row.dataset.email;
+        loadUserProfile(row.dataset.email);
+      });
+    });
+  }
+
+  function loadUserProfile(email){
+    email = (email || '').trim().toLowerCase();
+    const users = loadUsers();
+    const user = users[email];
+    const box = document.getElementById('userProfileBox');
+    box.classList.add('show');
+
+    if(!user){
+      box.innerHTML = `<div style="color:var(--danger); font-weight:600;">Không tìm thấy người dùng với email "${email}".</div>`;
+      currentProfileEmail = null;
+      return;
+    }
+    currentProfileEmail = email;
+
+    const taskRows = (user.taskHistory || []).map(h=>`
+      <tr>
+        <td><span class="row-code">${h.code}</span></td>
+        <td>${h.title}${h.link ? `<br><a class="proof-link" href="${h.link}" target="_blank" rel="noopener">Xem link minh chứng</a>` : ''}</td>
+        <td>+${h.reward} xu</td>
+        <td>${new Date(h.date).toLocaleString('vi-VN')}</td>
+        <td>${statusBadge(h.status)}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="5" style="color:var(--text-dim);">Chưa làm nhiệm vụ nào.</td></tr>`;
+
+    const redeemRows = (user.redeemHistory || []).map(h=>`
+      <tr>
+        <td><span class="row-code">${h.code}</span></td>
+        <td>${h.name}</td>
+        <td>-${h.cost} xu</td>
+        <td>${new Date(h.date).toLocaleString('vi-VN')}</td>
+        <td>${statusBadge(h.status)} ${h.status !== 'done' ? `<button class="approve-btn" style="margin-left:6px;" data-code="${h.code}" data-action="mark-redeem-done">Đánh dấu xong</button>` : ''}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="5" style="color:var(--text-dim);">Chưa đổi quà nào.</td></tr>`;
+
+    box.innerHTML = `
+      <div class="profile-head">
+        <div>
+          <div style="font-weight:800; font-size:16px;">${user.name || 'Khách'} ${user.locked ? '<span class="status-pill status-rejected">Đã khóa</span>' : '<span class="status-pill status-done">Hoạt động</span>'}</div>
+          <div style="color:var(--text-dim); font-size:13px;">${user.email}</div>
+        </div>
+        <div style="font-weight:800; font-size:18px; color:var(--gold);">${user.coins || 0} xu</div>
+      </div>
+      <div class="profile-actions">
+        <button class="lock-btn" id="toggleLockBtn">${user.locked ? '🔓 Mở khóa tài khoản' : '🔒 Khóa tài khoản'}</button>
+        <div class="coin-edit">
+          <input type="number" id="coinDeltaInput" placeholder="Số xu">
+          <button class="add-coin-btn" id="addCoinBtn">+ Cộng xu</button>
+          <button class="sub-coin-btn" id="subCoinBtn">− Trừ xu</button>
+        </div>
+      </div>
+      <h4 style="margin-top:22px;">Nhiệm vụ đã làm</h4>
+      <table class="history-table">
+        <thead><tr><th>Mã</th><th>Nhiệm vụ</th><th>Xu</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
+        <tbody>${taskRows}</tbody>
+      </table>
+      <h4 style="margin-top:18px;">Lịch sử đổi quà</h4>
+      <table class="history-table">
+        <thead><tr><th>Mã</th><th>Phần quà</th><th>Xu</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
+        <tbody>${redeemRows}</tbody>
+      </table>
+    `;
+
+    document.getElementById('toggleLockBtn').addEventListener('click', ()=>{
+      const users2 = loadUsers();
+      if(!users2[email]) return;
+      users2[email].locked = !users2[email].locked;
+      saveUsers(users2);
+      showToast(users2[email].locked ? `Đã khóa tài khoản ${email}` : `Đã mở khóa tài khoản ${email}`);
+      loadUserProfile(email);
+      renderUserList();
+    });
+    document.getElementById('addCoinBtn').addEventListener('click', ()=> adjustCoins(email, 1));
+    document.getElementById('subCoinBtn').addEventListener('click', ()=> adjustCoins(email, -1));
+    box.querySelectorAll('[data-action="mark-redeem-done"]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const users2 = loadUsers();
+        const u = users2[email];
+        if(!u) return;
+        const order = (u.redeemHistory || []).find(h=> h.code === btn.dataset.code);
+        if(order) order.status = 'done';
+        saveUsers(users2);
+        showToast(`Đã đánh dấu hoàn tất đơn ${btn.dataset.code}`);
+        loadUserProfile(email);
+        renderUserList();
+      });
+    });
+  }
+
+  function adjustCoins(email, sign){
+    const amount = parseInt(document.getElementById('coinDeltaInput').value, 10);
+    if(!amount || amount <= 0){ showToast('Nhập số xu hợp lệ'); return; }
+    const users = loadUsers();
+    if(!users[email]) return;
+    users[email].coins = Math.max(0, (users[email].coins || 0) + sign * amount);
+    saveUsers(users);
+    showToast(`Đã ${sign > 0 ? 'cộng' : 'trừ'} ${amount} xu cho ${email}`);
+    loadUserProfile(email);
+    renderUserList();
+  }
+
+  document.getElementById('userSearchBtn').addEventListener('click', ()=>{
+    const email = document.getElementById('userSearchInput').value.trim();
+    if(!email) return;
+    loadUserProfile(email);
+  });
+  document.getElementById('userSearchInput').addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') document.getElementById('userSearchBtn').click();
+  });
+
+  /* ================= LOOKUP MÃ ================= */
+  document.getElementById('lookupBtn').addEventListener('click', ()=>{
+    const code = document.getElementById('lookupInput').value.trim().toUpperCase();
+    const resultBox = document.getElementById('lookupResult');
+    if(!code){ resultBox.classList.remove('show'); return; }
+
+    /* Tra cứu trong dữ liệu mockUsers (mọi tài khoản), fallback dữ liệu cũ của trình duyệt hiện tại */
+    const users = loadUsers();
+    let found = null, type = null, ownerEmail = null;
+
+    for(const email in users){
+      const u = users[email];
+      const h1 = (u.taskHistory || []).find(h=> h.code.toUpperCase() === code);
+      if(h1){ found = h1; type = 'Nhiệm vụ'; ownerEmail = email; break; }
+      const h2 = (u.redeemHistory || []).find(h=> h.code.toUpperCase() === code);
+      if(h2){ found = h2; type = 'Đổi quà'; ownerEmail = email; break; }
+    }
+
+    if(!found){
+      const taskHistory = JSON.parse(localStorage.getItem('taskHistory') || '[]');
+      const redeemHistory = JSON.parse(localStorage.getItem('redeemHistory') || '[]');
+      found = taskHistory.find(h=> h.code.toUpperCase() === code);
+      type = 'Nhiệm vụ';
+      if(!found){
+        found = redeemHistory.find(h=> h.code.toUpperCase() === code);
+        type = 'Đổi quà';
+      }
+    }
+
+    if(!found){
+      resultBox.classList.add('show');
+      resultBox.innerHTML = `<div style="color:var(--danger); font-weight:600;">Không tìm thấy mã "${code}".</div>`;
+      return;
+    }
+
+    const date = new Date(found.date).toLocaleString('vi-VN');
+    if(type === 'Nhiệm vụ'){
+      resultBox.innerHTML = `
+        <table>
+          <tr><td>Loại</td><td>Hoàn thành nhiệm vụ</td></tr>
+          <tr><td>Mã giao dịch</td><td><span class="row-code">${found.code}</span></td></tr>
+          <tr><td>Mã nhiệm vụ</td><td>${found.taskId}</td></tr>
+          <tr><td>Tên nhiệm vụ</td><td>${found.title}</td></tr>
+          <tr><td>Xu nhận</td><td>+${found.reward} xu</td></tr>
+          ${found.link ? `<tr><td>Link minh chứng</td><td><a class="proof-link" href="${found.link}" target="_blank">${found.link}</a></td></tr>` : ''}
+          ${ownerEmail ? `<tr><td>Người dùng</td><td>${ownerEmail}</td></tr>` : ''}
+          <tr><td>Thời gian</td><td>${date}</td></tr>
+          <tr><td>Trạng thái</td><td>${statusBadge(found.status || 'done')}</td></tr>
+        </table>
+      `;
+    } else {
+      resultBox.innerHTML = `
+        <table>
+          <tr><td>Loại</td><td>Đổi quà</td></tr>
+          <tr><td>Mã đơn</td><td><span class="row-code">${found.code}</span></td></tr>
+          <tr><td>Mã phần quà</td><td>${found.rewardId}</td></tr>
+          <tr><td>Tên phần quà</td><td>${found.name}</td></tr>
+          <tr><td>Xu trừ</td><td>-${found.cost} xu</td></tr>
+          ${ownerEmail ? `<tr><td>Người dùng</td><td>${ownerEmail}</td></tr>` : ''}
+          <tr><td>Thời gian</td><td>${date}</td></tr>
+          <tr><td>Trạng thái</td><td>${statusBadge(found.status)}</td></tr>
+        </table>
+      `;
+    }
+    resultBox.classList.add('show');
+  });
+
+  /* ================= TELEGRAM CONFIG ================= */
+  document.getElementById('telegramLinkInput').value = loadTelegramLink();
+  document.getElementById('saveTelegramBtn').addEventListener('click', ()=>{
+    const link = document.getElementById('telegramLinkInput').value.trim();
+    if(!link){ showToast('Vui lòng nhập liên kết hợp lệ'); return; }
+    saveTelegramLink(link);
+    showToast('Đã lưu liên kết Telegram');
+  });
+
+  /* ================= REDEEM WARNING CONFIG ================= */
+  document.getElementById('redeemWarnInput').value = loadRedeemWarn();
+  document.getElementById('saveRedeemWarnBtn').addEventListener('click', ()=>{
+    const text = document.getElementById('redeemWarnInput').value.trim();
+    if(!text){ showToast('Vui lòng nhập nội dung cảnh báo'); return; }
+    saveRedeemWarn(text);
+    showToast('Đã lưu nội dung cảnh báo');
+  });
+
+  /* ================= INIT ================= */
+  renderSubmissions();
+  renderTaskRows();
+  renderRewardRows();
+  renderUserList();
+</script>
+
+</body>
+</html>
